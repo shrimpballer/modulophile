@@ -2,10 +2,10 @@
 
 import re
 from discord import HTTPException, Intents, Member, User
-from discord.ext import commands
+from discord.ext.commands import Bot, NoEntryPointError
 from glob import glob
 
-class Modulophile(commands.Bot):
+class Modulophile(Bot):
     def __init__(self, **kwargs):
         intents = Intents.default()
         intents.message_content = True
@@ -18,15 +18,14 @@ class Modulophile(commands.Bot):
 
     async def setup_hook(self):
         for potential_cog in glob("cogs/**/*.py", recursive = True):
-            with open(potential_cog) as f:
-                content = f.read()
+            module = re.sub(r'\\|/', '.', potential_cog).removesuffix('.py')
 
-                if 'async def setup' not in content:
-                    continue
-
-                module = re.sub(r'\\|/', '.', potential_cog).removesuffix('.py')
-
+            try:
                 await self.load_extension(module)
+            
+            # Skip non-cog files.
+            except NoEntryPointError:
+                pass
 
     async def can_dm(self, user: User | Member) -> bool:
         try:

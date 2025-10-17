@@ -1,0 +1,14 @@
+[bot]
+token = "..."
+status = "online"
+bio = "Hey there! I'm using Discord."
+prefixes = ["?"]
+
+[bot.logging]
+level = "info"
+file = "/dev/null"
+
+[bot.intents]
+message_content = true
+messages = false
+expressions = true
