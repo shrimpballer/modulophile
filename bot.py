@@ -1,70 +1,42 @@
 #!/usr/bin/env python3
 
+import re
+from discord import HTTPException, Intents, Member, User
 from discord.ext import commands
-import discord
-
-try:
-    import config
-except ModuleNotFoundError:
-    with open("config.py", "w") as f:
-        print(
-            "Hey there, seems like there's no configuration file, making one for you now..."
-        )
-        token = input("What's your bot token?\n> ")
-        prefix = input("What do you want your prefix to be?\n> ")
-        f.write(f"""token = '{token}'
-prefix = '{prefix}'
-cogs = [] # fill this with your cogs!
-""")
-        print(
-            "I've created 'config.py'. Please add your cogs to the `cogs` list and press Enter to continue."
-        )
-        input()
-
-import config  # this is just a way to give pylance a pacifier for unbound variables
-
+from glob import glob
 
 class Modulophile(commands.Bot):
-    def __init__(self, intents: discord.Intents, **kwargs):
+    def __init__(self, **kwargs):
+        intents = Intents.default()
+        intents.message_content = True
+
         super().__init__(
-            command_prefix=commands.when_mentioned_or(config.prefix),
-            intents=intents,
-            **kwargs,
+            command_prefix = ":", # Default prefix for now - up for debate
+            intents = intents,
+            **kwargs
         )
 
     async def setup_hook(self):
-        for cog in config.cogs:
-            try:
-                await self.load_extension(cog)
-            except Exception as exc:
-                print(
-                    f"Could not load extension {cog} due to {exc.__class__.__name__}: {exc}"
-                )
+        for potential_cog in glob("cogs/**/*.py", recursive = True):
+            with open(potential_cog) as f:
+                content = f.read()
 
-    async def on_ready(self):
-        print(f"Logged on as {self.user} (ID: {self.user.id})")  # type: ignore
-        _ = 0  # guild count
-        async for guild in self.fetch_guilds():
-            _ += 1
-        print(f"Connected to {_} guild{'s' if _ > 1 else ''}.")  # pedantry exists
+                if 'async def setup' not in content:
+                    continue
 
-    async def on_message(self, message: discord.Message):
-        if message.author == self.user:
-            return
-        await self.process_commands(message)
-        # "Without this coroutine, none of the commands will be triggered." my ass brother
+                module = re.sub(r'\\|/', '.', potential_cog).removesuffix('.py')
 
+                await self.load_extension(module)
 
-intents = discord.Intents.default()
-intents.message_content = True
-bot = Modulophile(intents=intents, owner_id=1370138886310858803)
+    async def can_dm(self, user: User | Member) -> bool:
+        try:
+            await user.send("")
+        except HTTPException:
+            return True
+        else:
+            return False
 
-try:
-    bot.run(config.token)
-except Exception:
-    print(
-        """
-oops! your connection to the Discord servers had an error!
-maybe your ISP is having issues or your connection is slow?
-"""
-    )
+    def run(self, token: str, /): # type: ignore # We add our own custom run functionality
+        # Overriding will let us add custom runtime logic like redirecting logs.
+        # This is for when TOML config is added.
+        super().run(token)
