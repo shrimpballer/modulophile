@@ -5,4 +5,5 @@ raw = load(open("test.toml", "rb"))
 
 config = RootConfig.model_validate(raw)
 
-print(config)
+print(config.bot.logging.level)
+

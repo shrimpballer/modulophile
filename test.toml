@@ -3,12 +3,50 @@ token = "..."
 status = "online"
 bio = "Hey there! I'm using Discord."
 prefixes = ["?"]
+allow_mention_prefix = true
 
+# Logging configuration for Modulophile bot
 [bot.logging]
+# Logger name (optional, defaults to "modulophile")
+name = "modulophile"
+
+# Log file path (optional)
+# - If provided, enables file logging
+# - Parent directories will be created automatically
+# - Relative paths are resolved from the bot's working directory
+path = "logs/bot.log"
+
+# Console output level (optional, defaults to "INFO")
+# Valid levels: DEBUG, INFO, WARNING, ERROR, CRITICAL
+# Invalid values fall back to INFO with a warning
 level = "info"
-file = "/dev/null"
+
+# File output level (optional, defaults to "DEBUG")
+# Only used if path is provided
+file_level = "info"
+
+# Maximum log file size before rotation (optional)
+max_bytes = 33554432
+
+# Number of backup files to keep when rotating (optional)
+backup_count = 5
+
+# Custom log format (optional)
+# Available variables: {asctime}, {levelname}, {name}, {message},
+# {module}, {funcName}, {lineno}
+# 
+# Default console format:
+# format = "[{asctime}] {levelname} {name}: {message}"
+#
+# Default file format includes more details:
+# format = """[{asctime}] {levelname} {name}: {message}
+# Module: {module}
+# Function: {funcName}
+# Line: {lineno}
+# """
 
 [bot.intents]
 message_content = true
 messages = false
 expressions = true
+
